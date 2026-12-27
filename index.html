@@ -84,11 +84,16 @@ body[data-ui=trade]{touch-action:auto}
 .tlock{color:#ffb454}
 .tbtn:disabled{opacity:.5;cursor:default}
 .tbtn.claim{background:var(--mint);color:#06130d}
+.hr{display:flex;flex-direction:column;align-items:flex-end}
+#hearts{display:flex;gap:3px}
+#hearts svg{width:22px;height:22px}
+#ltimer{font-weight:500;font-size:10px;color:#ff8da0;min-height:12px;margin-top:2px}
+#cn{padding-top:4px!important}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud"><div id="sc">0</div><div id="cn">0 монет</div></div>
+<div class="hud"><div id="sc">0</div><div class="hr"><div id="hearts"></div><div id="ltimer"></div><div id="cn">0</div></div></div>
 <div id="fx"></div>
 <div id="ov" class="hide">
   <h1 id="ttl"></h1>
@@ -175,6 +180,7 @@ const X={"ru": ["Вступить в чат", "Вступить", "Выполн�
 const TR={"ru": "Торговать", "en": "Trade", "uk": "Торгувати", "de": "Handeln", "fr": "Trader", "es": "Operar", "it": "Fai trading", "pl": "Handluj", "pt": "Negociar", "nl": "Handelen"};for(const k in TR)L[k].trade=TR[k];
 const P={"coinsTotal": {"ru": "Собрано монет", "en": "Coins collected", "uk": "Зібрано монет", "de": "Gesammelte Münzen", "fr": "Pièces collectées", "es": "Monedas recogidas", "it": "Monete raccolte", "pl": "Zebrane monety", "pt": "Moedas recolhidas", "nl": "Verzamelde munten"}, "convTitle": {"ru": "Конвертация в «Торговать»", "en": "Convert to Trade", "uk": "Конвертація в «Торгувати»", "de": "In „Handeln“ umwandeln", "fr": "Convertir vers « Trader »", "es": "Convertir a «Operar»", "it": "Converti in «Fai trading»", "pl": "Przelicz na „Handluj”", "pt": "Converter para «Negociar»", "nl": "Omzetten naar „Handelen”"}, "rate": {"ru": "1 монета = 1 монетка баланса", "en": "1 coin = 1 trading coin", "uk": "1 монета = 1 монетка балансу", "de": "1 Münze = 1 Handelsmünze", "fr": "1 pièce = 1 pièce de trading", "es": "1 moneda = 1 moneda de operación", "it": "1 moneta = 1 moneta di trading", "pl": "1 moneta = 1 moneta handlowa", "pt": "1 moeda = 1 moeda de negociação", "nl": "1 munt = 1 handelsmunt"}, "convBtn": {"ru": "Конвертировать", "en": "Convert", "uk": "Конвертувати", "de": "Umwandeln", "fr": "Convertir", "es": "Convertir", "it": "Converti", "pl": "Przelicz", "pt": "Converter", "nl": "Omzetten"}, "convOk": {"ru": "Переведено в торговлю: {n}", "en": "Sent to trading: {n}", "uk": "Переведено в торгівлю: {n}", "de": "Zum Handel übertragen: {n}", "fr": "Envoyé au trading : {n}", "es": "Enviado a operar: {n}", "it": "Inviato al trading: {n}", "pl": "Przeniesiono do handlu: {n}", "pt": "Enviado para negociação: {n}", "nl": "Naar handel overgezet: {n}"}, "convErr": {"ru": "Введите число от 1 до {n}", "en": "Enter a number from 1 to {n}", "uk": "Введіть число від 1 до {n}", "de": "Gib eine Zahl von 1 bis {n} ein", "fr": "Saisissez un nombre de 1 à {n}", "es": "Introduce un número de 1 a {n}", "it": "Inserisci un numero da 1 a {n}", "pl": "Wpisz liczbę od 1 do {n}", "pt": "Introduz um número de 1 a {n}", "nl": "Voer een getal in van 1 tot {n}"}, "noCoins": {"ru": "Собирай монеты в игре, чтобы конвертировать", "en": "Collect coins in the game to convert them", "uk": "Збирай монети в грі, щоб конвертувати", "de": "Sammle Münzen im Spiel, um sie umzuwandeln", "fr": "Collectez des pièces en jeu pour les convertir", "es": "Recoge monedas en el juego para convertirlas", "it": "Raccogli monete nel gioco per convertirle", "pl": "Zbieraj monety w grze, aby je przeliczyć", "pt": "Recolhe moedas no jogo para as converter", "nl": "Verzamel munten in het spel om ze om te zetten"}, "all": {"ru": "Всё", "en": "All", "uk": "Усе", "de": "Alles", "fr": "Tout", "es": "Todo", "it": "Tutto", "pl": "Wszystko", "pt": "Tudo", "nl": "Alles"}};for(const k in P)for(const l in P[k])L[l][k]=P[k][l];
 const P2={"taskBoost": {"ru": "Забустить чат", "en": "Boost the chat", "uk": "Забустити чат", "de": "Chat boosten", "fr": "Booster le chat", "es": "Impulsar el chat", "it": "Boostare la chat", "pl": "Zboostuj czat", "pt": "Dar boost ao chat", "nl": "Boost de chat"}, "reward": {"ru": "Награда: 100 монет", "en": "Reward: 100 coins", "uk": "Нагорода: 100 монет", "de": "Belohnung: 100 Münzen", "fr": "Récompense : 100 pièces", "es": "Recompensa: 100 monedas", "it": "Premio: 100 monete", "pl": "Nagroda: 100 monet", "pt": "Recompensa: 100 moedas", "nl": "Beloning: 100 munten"}, "claim": {"ru": "Забрать", "en": "Claim", "uk": "Забрати", "de": "Abholen", "fr": "Récupérer", "es": "Reclamar", "it": "Riscatta", "pl": "Odbierz", "pt": "Receber", "nl": "Claimen"}, "boostBtn": {"ru": "Бустить", "en": "Boost", "uk": "Бустити", "de": "Boosten", "fr": "Booster", "es": "Impulsar", "it": "Boost", "pl": "Boostuj", "pt": "Boost", "nl": "Boosten"}, "premiumOnly": {"ru": "Только для Telegram Premium", "en": "Telegram Premium only", "uk": "Лише для Telegram Premium", "de": "Nur mit Telegram Premium", "fr": "Réservé à Telegram Premium", "es": "Solo Telegram Premium", "it": "Solo Telegram Premium", "pl": "Tylko Telegram Premium", "pt": "Só Telegram Premium", "nl": "Alleen Telegram Premium"}};for(const k in P2)for(const l in P2[k])L[l][k]=P2[k][l];
+const NLV={"ru": "Нет жизней. Следующее сердце через {t}", "en": "No lives left. Next heart in {t}", "uk": "Немає життів. Наступне серце через {t}", "de": "Keine Leben mehr. Nächstes Herz in {t}", "fr": "Plus de vies. Prochain cœur dans {t}", "es": "Sin vidas. Próximo corazón en {t}", "it": "Nessuna vita. Prossimo cuore tra {t}", "pl": "Brak żyć. Następne serce za {t}", "pt": "Sem vidas. Próximo coração em {t}", "nl": "Geen levens meer. Volgend hartje over {t}"};for(const l in NLV)L[l].noLives=NLV[l];
 let lang='';try{lang=localStorage.getItem('ghostLang')||''}catch(e){}
 if(!L[lang]){const n=(navigator.language||'en').slice(0,2).toLowerCase();lang=L[n]?n:'en'}
 const T=k=>L[lang][k]||k;
@@ -194,14 +200,14 @@ let toastT;
 document.querySelectorAll('.nav button[aria-disabled]').forEach(b=>b.onclick=()=>{const o=$('toast');o.textContent=T('soon');o.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>o.classList.remove('on'),1100)});
 function setOv(kind){
   $('ttl').innerHTML=T(kind);$('big').style.display='none';$('msg').textContent=T('howto');$('btn').textContent=T('tapfly');
-  $('btnMenu').style.display='none';$('ov').classList.remove('hide');
+  $('btnMenu').style.display='none';$('btn').style.display='';$('ov').classList.remove('hide');
 }
 function showMenu(){
   $('langList').classList.add('hide');
   setUI('menu');$('loader').classList.add('hide');$('splash').classList.add('hide');$('ov').classList.add('hide');
   reset();st='ready';g.x=W/2;applyLang();$('menu').classList.remove('hide');
 }
-$('play').onclick=()=>{setUI('game');$('menu').classList.add('hide');reset();st='ready';setOv('ready')};
+$('play').onclick=()=>{tickLives();if(lives<1){renderHearts();showToast(T('noLives').replace('{t}',fmtT()));return}setUI('game');$('menu').classList.add('hide');reset();st='ready';setOv('ready')};
 $('btnMenu').addEventListener('pointerdown',e=>e.stopPropagation());
 $('btnMenu').onclick=showMenu;
 let vurl='';
@@ -225,6 +231,28 @@ function runLoader(){
   })(t0);
 }
 $('startBtn').onclick=runLoader;
+const MAXL=5,HOUR=3600000;
+let lives=MAXL,nextAt=0,overCb='';
+function saveLives(){try{localStorage.setItem('ghostLives',JSON.stringify({l:lives,t:nextAt}))}catch(e){}}
+function tickLives(){
+  const now=Date.now();
+  if(lives>=MAXL){lives=MAXL;nextAt=0;return}
+  if(!nextAt)nextAt=now+HOUR;
+  while(lives<MAXL&&now>=nextAt){lives++;nextAt+=HOUR}
+  if(lives>=MAXL)nextAt=0;
+}
+function loadLives(){try{const v=JSON.parse(localStorage.getItem('ghostLives'));if(v&&v.l>=0&&v.l<=MAXL){lives=v.l;nextAt=v.t||0}}catch(e){}const w=lives;tickLives();if(w!==lives)saveLives()}
+function fmtT(){const ms=Math.max(0,nextAt-Date.now()),m=Math.floor(ms/60000),sc=Math.floor(ms%60000/1000);return String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0')}
+const HEART='<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/>';
+function renderHearts(){
+  let h='';for(let i=0;i<MAXL;i++)h+=i<lives?'<svg viewBox="0 0 24 24" style="fill:#ff3b5c;filter:drop-shadow(0 0 5px rgba(255,59,92,.8))">'+HEART+'</svg>':'<svg viewBox="0 0 24 24" style="fill:rgba(255,255,255,.1);stroke:rgba(255,59,92,.4);stroke-width:1.5">'+HEART+'</svg>';
+  $('hearts').innerHTML=h;$('ltimer').textContent=lives<MAXL?fmtT():'';
+}
+function overMsg(){$('msg').textContent=lives<1?T('noLives').replace('{t}',fmtT()):overCb}
+function livesTick(){
+  const w=lives;tickLives();if(w!==lives)saveLives();renderHearts();
+  if(st==='dead'&&ui==='game'&&!$('ov').classList.contains('hide')){overMsg();$('btn').style.display=lives<1?'none':''}
+}
 let bank=0;try{bank=+localStorage.getItem('ghostBank')||0}catch(e){}
 let pend=[];try{pend=JSON.parse(localStorage.getItem('ghostPend')||'[]')}catch(e){}
 const saveBank=()=>{try{localStorage.setItem('ghostBank',bank)}catch(e){}};
@@ -309,6 +337,7 @@ function hud(){$('sc').textContent=score;$('cn').textContent=coinN+' '+T('cu')}
 function start(){reset();st='play';$('ov').classList.add('hide')}
 function die(){
   hap('heavy');
+  lives=Math.max(0,lives-1);if(!nextAt)nextAt=Date.now()+HOUR;saveLives();renderHearts();
   st='dead';deadAt=performance.now();hapT=0;shT=0;mgT=0;fxc='';$('fx').innerHTML='';
   for(let i=0;i<30;i++)parts.push({x:g.x,y:g.y,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,l:1});
   const nb=score>best;if(nb){best=score;try{localStorage.setItem('ghostBest',best)}catch(e){}}
@@ -316,14 +345,14 @@ function die(){
     if(st!=='dead'||ui!=='game')return;
     $('ttl').innerHTML=nb?T('record'):T('over');
     $('big').style.display='block';$('big').textContent=score;
-    $('msg').textContent=T('cb').replace('{c}',coinN).replace('{b}',best);
-    $('btn').textContent=T('again');$('btnMenu').style.display='';$('ov').classList.remove('hide');
+    overCb=T('cb').replace('{c}',coinN).replace('{b}',best);overMsg();
+    $('btn').style.display=lives<1?'none':'';$('btn').textContent=T('again');$('btnMenu').style.display='';$('ov').classList.remove('hide');
   },450);
 }
 function press(e){
   held=true;
   if(st==='ready')start();
-  else if(st==='dead'&&performance.now()-deadAt>900){$('ov').classList.add('hide');start()}
+  else if(st==='dead'&&lives>0&&performance.now()-deadAt>900){$('ov').classList.add('hide');start()}
 }
 function rel(){held=false}
 addEventListener('pointerdown',e=>{if(ui!=='game')return;e.preventDefault();press()});
@@ -524,7 +553,7 @@ function loop(now){
   const dt=Math.min(50,now-prev);prev=now;const k=dt/16.667;t+=k;
   update(k);draw();requestAnimationFrame(loop);
 }
-reset();requestAnimationFrame(loop);setUI('splash');applyLang();
+reset();requestAnimationFrame(loop);setUI('splash');applyLang();loadLives();renderHearts();setInterval(livesTick,1000);
 </script>
 </body>
 </html>
